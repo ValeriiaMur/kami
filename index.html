@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#e5dac8" />
+    <title>Kami — Hanshi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Shippori+Mincho:wght@400;500;600&family=Yuji+Syuku&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand__kanji" lang="ja">紙</span>
+          <span class="brand__name">Kami</span>
+        </div>
+        <nav class="menu" aria-label="Primary">
+          <span class="is-active" aria-current="page">Papers</span>
+          <i class="dot" aria-hidden="true"></i>
+          <span class="soon" title="Coming later">Tools</span>
+          <i class="dot" aria-hidden="true"></i>
+          <span class="soon" title="Coming later">Box</span>
+        </nav>
+        <div class="topbar__actions">
+          <button type="button" class="pill pill--quiet" id="howBtn">How to</button>
+          <button type="button" class="pill" id="soundBtn" aria-pressed="true">Sound on</button>
+        </div>
+      </header>
+
+      <main class="desk" id="desk">
+        <div class="mat" id="mat">
+          <div class="sheet" id="sheet">
+            <canvas id="paper" aria-hidden="true"></canvas>
+            <div class="guide" id="guide" lang="ja" hidden>永</div>
+            <canvas
+              id="ink"
+              role="img"
+              aria-label="Sheet of paper. Draw on it with your finger or a stylus."
+            ></canvas>
+          </div>
+          <div class="bunchin" aria-hidden="true"></div>
+        </div>
+
+        <aside class="tray" aria-label="Tools">
+          <button type="button" class="suzuri" id="suzuri" aria-label="Dip the brush in ink">
+            <span class="suzuri__well"><span class="suzuri__pool"></span></span>
+            <span class="tray__label">Dip</span>
+          </button>
+
+          <div class="sizes" role="group" aria-label="Brush size">
+            <button type="button" class="size" data-size="24" aria-label="Fine brush">
+              <i style="--d: 6px"></i>
+            </button>
+            <button type="button" class="size is-active" data-size="44" aria-label="Medium brush">
+              <i style="--d: 11px"></i>
+            </button>
+            <button type="button" class="size" data-size="72" aria-label="Bold brush">
+              <i style="--d: 17px"></i>
+            </button>
+          </div>
+
+          <button type="button" class="tool" id="guideBtn" aria-pressed="false">
+            <span class="tool__glyph" lang="ja">永</span>
+            <span class="tray__label">Guide</span>
+          </button>
+          <button type="button" class="tool" id="newBtn">
+            <span class="tool__glyph tool__glyph--sheet" aria-hidden="true"></span>
+            <span class="tray__label">New</span>
+          </button>
+          <button type="button" class="tool" id="saveBtn">
+            <span class="tool__glyph tool__glyph--seal" aria-hidden="true">保</span>
+            <span class="tray__label">Keep</span>
+          </button>
+        </aside>
+      </main>
+
+      <footer class="copy" id="copy">
+        <section class="intro" id="intro" aria-labelledby="introTitle">
+          <div class="intro__text">
+            <p class="eyebrow">
+              <strong lang="ja">書道</strong> (shodō) the way of writing
+            </p>
+            <h2 id="introTitle">A slow practice with brush, ink and paper</h2>
+            <p class="intro__lede">
+              Kami is a quiet place to explore Japanese papers by writing on them.
+              It is inspired by calligraphy, not a lesson in it. Nothing here can be
+              done wrong, and there is no undo: each mark stays. Try these on the
+              sheet above.
+            </p>
+          </div>
+          <div class="intro__side">
+            <ol class="steps" id="steps">
+              <li data-step="slow"><i></i><span>Draw one slow line.</span></li>
+              <li data-step="fast"><i></i><span>Now a quick one. Watch it thin and break.</span></li>
+              <li data-step="hold"><i></i><span>Touch and hold still. The ink blooms.</span></li>
+              <li data-step="dip"><i></i><span>Tap the inkstone to dip the brush.</span></li>
+            </ol>
+            <button type="button" class="pill" id="introBtn">Skip</button>
+          </div>
+        </section>
+        <div class="papers" id="papers" role="group" aria-label="Choose a paper"></div>
+        <section class="heading">
+          <p class="eyebrow">
+            <strong lang="ja" id="paperKanji">半紙</strong>
+            <span id="paperGloss">(hanshi) half-sheet</span>
+          </p>
+          <h1 id="paperTitle">Hanshi — the thin, thirsty sheet where every brush begins</h1>
+        </section>
+        <p class="aside" id="paperAside">
+          Linger and the ink blooms into the fibres. Hurry and the stroke breaks
+          into dry streaks. The brush runs out; dip it again.
+        </p>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

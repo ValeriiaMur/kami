@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+# research and planning notes stay on this machine
+research_notes
+reports
