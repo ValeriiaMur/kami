@@ -67,6 +67,32 @@ export class Sound {
     this.brushTone.frequency.setTargetAtTime(tone, now, 0.06);
   }
 
+  /** Ink stick on stone: lower and steadier than a brush. */
+  grind(speed: number): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.brushGain.gain.setTargetAtTime(Math.min(0.16, 0.02 + speed * 0.09), now, 0.05);
+    this.brushTone.frequency.setTargetAtTime(520 + Math.min(speed, 3) * 180, now, 0.08);
+  }
+
+  /** A seal pressed down. */
+  thump(): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(120, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.3, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(g).connect(this.master);
+    osc.start(now);
+    osc.stop(now + 0.26);
+    this.burst(now, 0.08, 1800, 500, 0.08, "lowpass");
+  }
+
   lift(): void {
     if (this.ctx) this.brushGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
   }

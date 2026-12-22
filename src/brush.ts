@@ -48,6 +48,8 @@ export class Brush {
   /** Nominal width in sheet pixels. */
   base = 44;
   load = 1;
+  /** When false, touches leave no mark. */
+  enabled = true;
   /** The sheet under the brush. */
   paper: InkBehaviour = PAPERS[0].ink;
 
@@ -122,7 +124,7 @@ export class Brush {
   }
 
   private down = (e: PointerEvent): void => {
-    if (this.active !== null) return;
+    if (!this.enabled || this.active !== null) return;
     if (e.pointerType === "pen") this.penSeen = true;
     // Once a stylus is in use, a resting palm should not leave marks.
     if (this.penSeen && e.pointerType === "touch") return;

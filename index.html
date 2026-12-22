@@ -23,16 +23,16 @@
           <span class="brand__kanji" lang="ja">紙</span>
           <span class="brand__name">Kami</span>
         </div>
-        <nav class="menu" aria-label="Primary">
-          <span class="is-active" aria-current="page">Papers</span>
+        <nav class="menu" aria-label="Modes">
+          <button type="button" data-go="ritual">Ritual</button>
           <i class="dot" aria-hidden="true"></i>
-          <span class="soon" title="Coming later">Tools</span>
+          <button type="button" data-go="desk">Desk</button>
           <i class="dot" aria-hidden="true"></i>
-          <span class="soon" title="Coming later">Box</span>
+          <button type="button" data-go="box">Box</button>
         </nav>
         <div class="topbar__actions">
           <button type="button" class="pill pill--quiet" id="howBtn">How to</button>
-          <button type="button" class="pill" id="soundBtn" aria-pressed="true">Sound on</button>
+          <button type="button" class="pill" id="soundBtn" aria-pressed="true">Sound</button>
         </div>
       </header>
 
@@ -48,6 +48,13 @@
             ></canvas>
           </div>
           <div class="bunchin" aria-hidden="true"></div>
+          <div class="grind" id="grind" aria-label="Inkstone. Move in slow circles to grind the ink.">
+            <div class="grind__stone">
+              <div class="grind__well"><div class="grind__ink"></div></div>
+            </div>
+            <div class="grind__stick" id="grindStick" aria-hidden="true"></div>
+            <p class="grind__hint">slow circles</p>
+          </div>
         </div>
 
         <aside class="tray" aria-label="Tools">
@@ -104,7 +111,30 @@
               <li data-step="hold"><i></i><span>Touch and hold still. The ink blooms.</span></li>
               <li data-step="dip"><i></i><span>Tap the inkstone to dip the brush.</span></li>
             </ol>
-            <button type="button" class="pill" id="introBtn">Skip</button>
+            <div class="actions">
+              <button type="button" class="pill pill--solid" id="introRitual">Begin the ritual</button>
+              <button type="button" class="pill" id="introDesk">Open desk</button>
+            </div>
+          </div>
+        </section>
+        <section class="ritual" id="ritual" aria-labelledby="ritTitle">
+          <div class="ritual__word">
+            <span class="ritual__char" lang="ja" id="ritChar"></span>
+            <div>
+              <p class="eyebrow">
+                <strong lang="ja">今日の一字</strong> (kyō no ichiji) today's character
+              </p>
+              <h2 id="ritTitle"></h2>
+              <p class="ritual__on" id="ritOn"></p>
+            </div>
+          </div>
+          <div class="ritual__side">
+            <p class="ritual__text" id="ritText"></p>
+            <div class="actions">
+              <button type="button" class="pill pill--solid" id="sealBtn">Seal it</button>
+              <button type="button" class="pill" id="ritBoxBtn">See the box</button>
+              <button type="button" class="pill pill--quiet" id="ritAgainBtn">Write it again</button>
+            </div>
           </div>
         </section>
         <div class="papers" id="papers" role="group" aria-label="Choose a paper"></div>
@@ -121,6 +151,17 @@
           As the brush empties, strokes break into dry streaks.
         </p>
       </footer>
+      <div class="box" id="box" hidden role="dialog" aria-modal="true" aria-labelledby="boxTitle">
+        <header class="box__head">
+          <div>
+            <p class="eyebrow"><strong lang="ja">箱</strong> (hako) box</p>
+            <h2 id="boxTitle">Sheets you have kept</h2>
+          </div>
+          <button type="button" class="pill" id="boxClose">Close</button>
+        </header>
+        <div class="box__grid" id="boxGrid"></div>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

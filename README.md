@@ -6,6 +6,12 @@ Japanese papers by writing on them. Each paper takes ink differently.
 <img width="1689" height="828" alt="Screenshot 2026-12-22 at 3 28 33 PM" src="https://github.com/user-attachments/assets/8dce1514-83f2-4947-9dc3-669eadb4ed90" />
 https://valeriiamur.github.io/kami/
 
+## Two ways in
+
+- **Ritual:** grind the ink, write today's character once on today's paper,
+  seal it, and keep it in the box.
+- **Desk:** any paper, any brush size, for as long as you like.
+
 ## Papers so far
 
 - **Hanshi** (半紙): the half-sheet used for calligraphy practice

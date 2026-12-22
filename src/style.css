@@ -114,11 +114,14 @@ button:focus-visible {
   letter-spacing: -0.04em;
   color: var(--ink-muted);
 }
-.menu .is-active {
-  color: var(--ink-strong);
+.menu button {
+  padding: 8px 2px;
+  letter-spacing: inherit;
+  color: var(--ink-muted);
+  transition: color 0.2s;
 }
-.menu .soon {
-  opacity: 0.6;
+.menu button[aria-current="page"] {
+  color: var(--ink-strong);
 }
 .dot {
   width: 3px;
@@ -155,6 +158,17 @@ button:focus-visible {
 }
 .pill[aria-pressed="false"] {
   color: var(--ink-muted);
+  text-decoration: line-through;
+}
+.pill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .pill:active {
   background: rgba(75, 58, 51, 0.08);
@@ -538,6 +552,287 @@ h1 {
   transform: scale(1.12);
 }
 
+/* ---------- ritual ---------- */
+
+.ritual {
+  display: none;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 14px clamp(16px, 5vw, 80px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease);
+}
+.copy[data-mode="ritual"] {
+  grid-template-areas: none;
+}
+.copy[data-mode="ritual"] > :not(.ritual) {
+  display: none;
+}
+.copy[data-mode="ritual"] > .ritual {
+  display: grid;
+}
+.copy.is-swapping .ritual {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.ritual__word {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 2.4vw, 28px);
+}
+.ritual__char {
+  font-family: "Yuji Syuku", var(--display);
+  font-size: clamp(64px, 11vw, 132px);
+  line-height: 0.95;
+  color: var(--ink-strong);
+}
+.ritual h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(19px, 2.7vw, 36px);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  color: var(--ink-strong);
+}
+.ritual__on {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: -0.04em;
+  color: var(--ink-muted);
+}
+.ritual__side {
+  justify-self: end;
+  display: grid;
+  gap: 14px;
+}
+.ritual__text {
+  margin: 0;
+  max-width: 36ch;
+  font-size: clamp(11.5px, 1.05vw, 13.5px);
+  line-height: 1.55;
+  letter-spacing: -0.04em;
+  color: var(--ink-muted);
+}
+/* each step shows only its own buttons */
+.stage:not([data-step="write"]) #sealBtn,
+.stage:not([data-step="kept"]) #ritBoxBtn,
+.stage:not([data-step="kept"]) #ritAgainBtn {
+  display: none;
+}
+
+/* the ritual keeps one tool: the inkstone */
+.stage[data-mode="ritual"] .sizes,
+.stage[data-mode="ritual"] .tool {
+  display: none;
+}
+.stage[data-mode="ritual"]:not([data-step="write"]) .tray {
+  visibility: hidden;
+}
+/* while the brush is down, the room recedes */
+.topbar,
+.copy,
+.tray {
+  transition: opacity 0.9s ease;
+}
+.stage[data-mode="ritual"].is-writing .topbar,
+.stage[data-mode="ritual"].is-writing .copy {
+  opacity: 0.12;
+  transition-duration: 0.5s;
+}
+.stage[data-step="seal"] #ink {
+  cursor: copy;
+}
+
+/* grinding: the stone sits on the felt before any paper is laid */
+.grind {
+  --p: 0;
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  border-radius: 5px;
+  background:
+    radial-gradient(140% 100% at 30% 0%, rgba(255, 255, 255, 0.07), transparent 60%), var(--felt);
+  touch-action: none;
+  overflow: hidden;
+  cursor: grab;
+}
+.stage[data-mode="ritual"][data-step="grind"] .grind {
+  display: grid;
+}
+.stage[data-mode="ritual"][data-step="grind"] .bunchin {
+  display: none;
+}
+.grind__stone {
+  width: 62%;
+  aspect-ratio: 3 / 4.3;
+  padding: 7%;
+  border-radius: 9% / 6.5%;
+  background: linear-gradient(155deg, #45413f, #1c1a1a 62%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 3px 4px rgba(0, 0, 0, 0.5),
+    0 30px 50px -20px rgba(0, 0, 0, 0.8);
+}
+.grind__well {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 7% / 5%;
+  background: linear-gradient(#0c0b0b, #171515);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+/* the well fills from the deep end as the ink comes */
+.grind__ink {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 40% at 35% 12%, rgba(150, 150, 170, 0.35), transparent 70%),
+    linear-gradient(#08080a, #020203);
+  opacity: calc(0.15 + var(--p) * 0.85);
+  clip-path: inset(0 0 calc((1 - var(--p)) * 78%) 0 round 6px);
+  transition: clip-path 0.3s linear;
+}
+.grind__stick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(26px, 9%, 44px);
+  aspect-ratio: 1 / 3;
+  border-radius: 3px;
+  background:
+    linear-gradient(rgba(214, 178, 96, 0.9), rgba(214, 178, 96, 0.9)) 50% 22% / 34% 30% no-repeat,
+    linear-gradient(100deg, #34302e, #0e0d0d);
+  box-shadow: 0 10px 14px -4px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.grind.is-grinding .grind__stick {
+  opacity: 1;
+}
+.grind.is-grinding {
+  cursor: grabbing;
+}
+.grind__hint {
+  position: absolute;
+  bottom: 5%;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgba(243, 235, 220, 0.5);
+  transition: opacity 0.4s;
+}
+.grind.is-grinding .grind__hint {
+  opacity: 0;
+}
+
+/* ---------- box ---------- */
+
+.box {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: calc(env(safe-area-inset-top) + clamp(14px, 3vh, 30px)) var(--pad-x) 0;
+  background: var(--bg);
+  animation: rise 0.45s var(--ease) both;
+}
+.box[hidden] {
+  display: none;
+}
+.box__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ink-faint);
+}
+.box__head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(20px, 2.7vw, 34px);
+  letter-spacing: -0.025em;
+  color: var(--ink-strong);
+}
+.box__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 22vw, 210px), 1fr));
+  align-content: start;
+  gap: clamp(18px, 3vw, 36px);
+  padding: 24px 0 calc(env(safe-area-inset-bottom) + 40px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.box__empty {
+  grid-column: 1 / -1;
+  margin: 8vh 0 0;
+  max-width: 40ch;
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: -0.04em;
+  color: var(--ink-muted);
+}
+.kept {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+.kept img {
+  width: 100%;
+  aspect-ratio: 1100 / 1512;
+  margin-bottom: 7px;
+  box-shadow:
+    0 1px 2px rgba(47, 36, 32, 0.3),
+    0 14px 22px -12px rgba(47, 36, 32, 0.5);
+  transition: transform 0.35s var(--ease);
+}
+.kept:active img {
+  transform: scale(0.98);
+}
+.kept__when {
+  font-size: 11px;
+  letter-spacing: -0.03em;
+  color: var(--ink-strong);
+}
+.kept__what {
+  font-size: 11px;
+  letter-spacing: -0.03em;
+  color: var(--ink-muted);
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 22px);
+  z-index: 11;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--ink-strong);
+  color: #f3ebdc;
+  font-size: 12px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease);
+}
+.toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 /* paper picker: one small sheet per paper */
 .papers {
   grid-area: papers;
@@ -605,7 +900,26 @@ h1 {
 
 @media (max-width: 640px) {
   .menu {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .brand__name {
     display: none;
+  }
+  .topbar {
+    gap: 8px;
+  }
+  .pill {
+    padding: 7px 11px;
+  }
+  .ritual {
+    grid-template-columns: 1fr;
+  }
+  .ritual__side {
+    justify-self: stretch;
+  }
+  .ritual__char {
+    font-size: 58px;
   }
   .copy {
     grid-template-columns: 1fr;
