@@ -13,7 +13,11 @@ export function mulberry32(seed: number): () => number {
 export const SHEET_W = 1100;
 export const SHEET_H = 1512;
 
-/** How a paper takes ink. Tuned by eye; to be checked against real sheets. */
+/**
+ * How a paper takes ink. The direction of each difference follows published
+ * sources (kōzo bleeds most, gampi least and carries a brush-load furthest);
+ * the amounts are tuned by eye.
+ */
 export interface InkBehaviour {
   /** Strength of the soft halo that soaks out of slow strokes. */
   bleed: number;
@@ -72,9 +76,9 @@ export const PAPERS: PaperDef[] = [
     kanji: "半紙",
     reading: "hanshi",
     gloss: "half-sheet",
-    title: "Hanshi — the thin, thirsty sheet where every brush begins",
+    title: "Hanshi — the half-sheet where every brush begins",
     aside:
-      "Linger and the ink blooms into the fibres. Hurry and the stroke breaks into dry streaks. The brush runs out; dip it again.",
+      "This is the handmade, unsized kind, which takes ink quickly and lets it spread. School hanshi is mostly machine-made and treated to bleed less. As the brush empties, strokes break into dry streaks.",
     ink: {
       bleed: 1,
       bleedSize: 1.9,
@@ -105,17 +109,17 @@ export const PAPERS: PaperDef[] = [
     kanji: "楮",
     reading: "kōzo",
     gloss: "paper mulberry",
-    title: "Kōzo — long fibres, tough as cloth, rough under the brush",
+    title: "Kōzo — long, strong fibres that pull the ink outward",
     aside:
-      "The strands you can see are the paper itself. They catch the bristles, so strokes come out ragged, and now and then ink runs off along a fibre.",
+      "Paper mulberry fibres are long and thick, and the gaps between them draw ink out of the stroke. Kōzo bleeds the most of these three, so small characters are hard to keep sharp.",
     ink: {
-      bleed: 0.7,
-      bleedSize: 2.2,
-      dryBias: 0.2,
-      dryOnset: 0.56,
-      capacity: 0.85,
-      feather: 0.14,
-      rough: 1,
+      bleed: 1.7,
+      bleedSize: 2.5,
+      dryBias: 0,
+      dryOnset: 0.42,
+      capacity: 0.8,
+      feather: 0.1,
+      rough: 0.75,
     },
     tex: {
       base: "#efe7d6",
@@ -138,10 +142,10 @@ export const PAPERS: PaperDef[] = [
     name: "Gampi",
     kanji: "雁皮",
     reading: "gampi",
-    gloss: "bark of a mountain shrub",
+    gloss: "bark of a wild shrub",
     title: "Gampi — smooth and glossy, the fine sheet once kept for letters",
     aside:
-      "Ink sits on the surface instead of sinking in. Edges stay crisp, a pause leaves almost no bloom, and one dip of the brush goes a long way.",
+      "Ink stays where the brush puts it. Edges are crisp, there is little bleed, and one dip of the brush goes a long way.",
     ink: {
       bleed: 0.12,
       bleedSize: 1.35,

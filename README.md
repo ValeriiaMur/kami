@@ -7,13 +7,13 @@ Japanese papers by writing on them. Each paper takes ink differently.
 
 ## Papers so far
 
-- **Hanshi** (半紙): the everyday calligraphy practice sheet
-- **Kōzo** (楮): long-fibred paper mulberry
-- **Gampi** (雁皮): smooth and glossy
+- **Hanshi** (半紙): the half-sheet used for calligraphy practice
+- **Kōzo** (楮): long-fibred paper mulberry; bleeds the most
+- **Gampi** (雁皮): smooth and glossy; bleeds the least
 
 Paper textures are generated in code and sounds are synthesised. Both are
-stand-ins until real scans and recordings exist. The descriptions of how each
-paper takes ink are being checked against sources.
+stand-ins until real scans and recordings exist. Which paper bleeds more or
+less follows published sources; how much is tuned by eye.
 
 ## Run it
 
