@@ -516,6 +516,7 @@ function markNext(): void {
 
 async function startOnboarding(): Promise<void> {
   if (mode !== "desk") await go("desk");
+  copy.classList.remove("is-practising");
   stepsEl.querySelectorAll("li").forEach((li) => li.classList.remove("is-done"));
   markNext();
   copy.dataset.mode = "intro";
@@ -532,6 +533,16 @@ async function endOnboarding(target: Mode): Promise<void> {
   await go(target);
 }
 
+// On phones the welcome covers the screen first, then steps aside for the sheet.
+$("introStart").addEventListener("click", () => {
+  sound.unlock();
+  copy.classList.add("is-practising");
+});
+// On phones the paper's description is folded away until asked for.
+$("moreBtn").addEventListener("click", (e) => {
+  const open = copy.classList.toggle("is-open");
+  (e.currentTarget as HTMLElement).setAttribute("aria-expanded", String(open));
+});
 $("introRitual").addEventListener("click", () => void endOnboarding("ritual"));
 $("introDesk").addEventListener("click", () => void endOnboarding("desk"));
 howBtn.addEventListener("click", () => {
