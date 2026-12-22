@@ -3,7 +3,7 @@
 A slow practice with brush, ink and paper: a touch-first web app for exploring
 Japanese papers by writing on them. Each paper takes ink differently.
 
-"Kami" is a working title.
+<img width="1689" height="828" alt="Screenshot 2026-12-22 at 3 28 33 PM" src="https://github.com/user-attachments/assets/8dce1514-83f2-4947-9dc3-669eadb4ed90" />
 
 ## Papers so far
 
