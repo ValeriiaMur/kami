@@ -70,7 +70,15 @@ export class Brush {
   private strokeLen = 0;
   private strokeT0 = 0;
   private held = false;
-  private halo: HTMLCanvasElement;
+  private halos: HTMLCanvasElement[];
+  /** Where the stroke in progress is drawn: the sheet, or the wet layer for pale ink. */
+  private cur: CanvasRenderingContext2D;
+  private wetCtx: CanvasRenderingContext2D | null = null;
+  /**
+   * Ink strength. 1 is full black; lower is ink thinned with water, which
+   * dries grey and darkens where strokes cross.
+   */
+  density = 1;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -79,7 +87,8 @@ export class Brush {
     canvas.width = SHEET_W;
     canvas.height = SHEET_H;
     this.ctx = canvas.getContext("2d")!;
-    this.halo = makeHalo();
+    this.cur = this.ctx;
+    this.halos = [1, 2, 3, 4].map(makeHalo);
 
     canvas.addEventListener("pointerdown", this.down);
     canvas.addEventListener("pointermove", this.move);
@@ -99,6 +108,19 @@ export class Brush {
 
   clear(): void {
     this.ctx.clearRect(0, 0, SHEET_W, SHEET_H);
+    this.wetCtx?.clearRect(0, 0, SHEET_W, SHEET_H);
+  }
+
+  /** A second canvas, shown above the sheet, that holds a pale stroke until it is lifted. */
+  useWetLayer(wet: HTMLCanvasElement): void {
+    wet.width = SHEET_W;
+    wet.height = SHEET_H;
+    this.wetCtx = wet.getContext("2d")!;
+  }
+
+  setDensity(density: number): void {
+    this.density = density;
+    if (this.wetCtx) this.wetCtx.canvas.style.opacity = String(density);
   }
 
   /** Draw a stroke from code. Points are sheet pixels; t is milliseconds. */
@@ -159,6 +181,7 @@ export class Brush {
 
   private begin(x: number, y: number, t: number, pressure: number | null): void {
     this.strokeSeed = Math.random() * 1000;
+    this.cur = this.density < 1 && this.wetCtx ? this.wetCtx : this.ctx;
     this.vel = 0;
     this.lastT = t;
     this.strokeLen = 0;
@@ -228,6 +251,14 @@ export class Brush {
     }
     this.last = null;
     this.prevMid = null;
+    // A pale stroke settles into the sheet as one even wash.
+    if (this.wetCtx && this.cur === this.wetCtx) {
+      this.ctx.globalAlpha = this.density;
+      this.ctx.drawImage(this.wetCtx.canvas, 0, 0);
+      this.ctx.globalAlpha = 1;
+      this.wetCtx.clearRect(0, 0, SHEET_W, SHEET_H);
+      this.cur = this.ctx;
+    }
     this.hooks.onLoad(this.load);
     const dur = Math.max(1, this.lastT - this.strokeT0);
     this.hooks.onStroke?.({ length: this.strokeLen, speed: this.strokeLen / dur });
@@ -256,7 +287,7 @@ export class Brush {
 
   private stamp(x: number, y: number, w: number, tx: number, ty: number, ds: number): void {
     if (this.load <= 0.02) return;
-    const ctx = this.ctx;
+    const ctx = this.cur;
     this.travelled += ds;
     const p = this.paper;
     this.load = Math.max(0, this.load - (ds * (w / this.base)) / (CAPACITY * p.capacity));
@@ -306,9 +337,12 @@ export class Brush {
 
     // Bleed: slow, wet strokes soak outward.
     if (this.vel < 0.6 && this.load > 0.3) {
-      const s = w * p.bleedSize;
-      ctx.globalAlpha = 0.035 * p.bleed * (1 - this.vel / 0.6) * this.load;
-      ctx.drawImage(this.halo, x - s / 2, y - s / 2, s, s);
+      // Uneven blots, nudged off the line, so the soaked edge is not a clean outline.
+      const s = w * p.bleedSize * (0.8 + Math.random() * 0.45);
+      const jx = (Math.random() - 0.5) * w * 0.3;
+      const jy = (Math.random() - 0.5) * w * 0.3;
+      ctx.globalAlpha = 0.04 * p.bleed * (1 - this.vel / 0.6) * this.load;
+      ctx.drawImage(this.pickHalo(), x + jx - s / 2, y + jy - s / 2, s, s);
     }
 
     // Feathering: on a fibrous sheet, wet ink sometimes runs off along a strand.
@@ -335,6 +369,10 @@ export class Brush {
     ctx.globalAlpha = 1;
   }
 
+  private pickHalo(): HTMLCanvasElement {
+    return this.halos[(Math.random() * this.halos.length) | 0];
+  }
+
   /** A brush held still keeps feeding ink into the paper. */
   private dwell = (): void => {
     if (this.active === null) return;
@@ -348,9 +386,9 @@ export class Brush {
       this.vel = lerp(this.vel, 0, 0.2);
       const reach = 0.6 + 0.9 * Math.min(1, this.paper.bleed);
       const r = Math.min(last.w * reach, last.w * 0.55 + still * 0.02 * this.paper.bleed);
-      const ctx = this.ctx;
+      const ctx = this.cur;
       ctx.globalAlpha = 0.022 * Math.max(0.25, this.paper.bleed);
-      ctx.drawImage(this.halo, last.x - r, last.y - r, r * 2, r * 2);
+      ctx.drawImage(this.pickHalo(), last.x - r, last.y - r, r * 2, r * 2);
       ctx.globalAlpha = 1;
       this.load = Math.max(0, this.load - 0.0004);
       this.hooks.onLoad(this.load);
@@ -359,7 +397,7 @@ export class Brush {
   };
 }
 
-function makeHalo(): HTMLCanvasElement {
+function makeHalo(seed: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
   const g = c.getContext("2d")!;
@@ -369,5 +407,19 @@ function makeHalo(): HTMLCanvasElement {
   grad.addColorStop(1, "rgba(27,23,21,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
+  // Bite soft pieces out of the rim so each blot is lopsided.
+  g.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 7; i++) {
+    const a = hash(seed * 31 + i) * Math.PI * 2;
+    const d = 40 + hash(seed * 17 + i * 3) * 22;
+    const r = 14 + hash(seed * 7 + i * 5) * 20;
+    const x = 64 + Math.cos(a) * d;
+    const y = 64 + Math.sin(a) * d;
+    const bite = g.createRadialGradient(x, y, 0, x, y, r);
+    bite.addColorStop(0, "rgba(0,0,0,0.85)");
+    bite.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = bite;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
   return c;
 }

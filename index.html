@@ -41,6 +41,7 @@
           <div class="sheet" id="sheet">
             <canvas id="paper" aria-hidden="true"></canvas>
             <div class="guide" id="guide" lang="ja" hidden>永</div>
+            <canvas id="wet" aria-hidden="true"></canvas>
             <canvas
               id="ink"
               role="img"
@@ -78,6 +79,10 @@
           <button type="button" class="tool" id="guideBtn" aria-pressed="false">
             <span class="tool__glyph" lang="ja">永</span>
             <span class="tray__label">Guide</span>
+          </button>
+          <button type="button" class="tool" id="paleBtn" aria-pressed="false">
+            <span class="tool__glyph" lang="ja">淡</span>
+            <span class="tray__label">Pale</span>
           </button>
           <button type="button" class="tool" id="newBtn">
             <span class="tool__glyph tool__glyph--sheet" aria-hidden="true"></span>
@@ -133,6 +138,20 @@
           </div>
           <div class="ritual__side">
             <p class="ritual__text" id="ritText"></p>
+            <div class="sealer" id="sealer">
+              <canvas id="sealPreview" width="112" height="112" aria-hidden="true"></canvas>
+              <input
+                id="sealChar"
+                type="text"
+                maxlength="2"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-label="Seal character, one or two"
+              />
+              <button type="button" class="pill" id="sealShape">Square</button>
+              <button type="button" class="pill" id="sealStyle">White on red</button>
+            </div>
             <div class="actions">
               <button type="button" class="pill pill--solid" id="sealBtn">Seal it</button>
               <button type="button" class="pill" id="ritBoxBtn">See the box</button>

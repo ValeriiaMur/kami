@@ -234,6 +234,18 @@ button:focus-visible {
   height: 100%;
   display: block;
 }
+#wet {
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1;
+}
+/* an untrimmed sheet: the shadow follows its uneven edge */
+.sheet.is-deckled {
+  box-shadow: none;
+}
+.sheet.is-deckled #paper {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.35));
+}
 #ink {
   mix-blend-mode: multiply;
   touch-action: none;
@@ -621,6 +633,39 @@ h1 {
 .stage:not([data-step="kept"]) #ritBoxBtn,
 .stage:not([data-step="kept"]) #ritAgainBtn {
   display: none;
+}
+
+/* seal designer */
+.sealer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.stage:not([data-step="seal"]) .sealer {
+  display: none;
+}
+#sealPreview {
+  width: 46px;
+  height: 46px;
+}
+#sealChar {
+  width: 52px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--ink-faint);
+  border-radius: 8px;
+  background: rgba(255, 252, 244, 0.6);
+  color: var(--ink-strong);
+  font-family: "Yuji Syuku", var(--display);
+  font-size: 19px;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#sealChar:focus {
+  outline: 2px solid var(--ink-strong);
+  outline-offset: 2px;
 }
 
 /* the ritual keeps one tool: the inkstone */
@@ -1156,6 +1201,12 @@ h1 {
   }
   .ritual .actions {
     justify-content: flex-end;
+  }
+  .stage[data-step="seal"] .ritual__side {
+    grid-template-columns: 1fr;
+  }
+  .tray {
+    gap: clamp(6px, 2.6vw, 18px);
   }
 }
 

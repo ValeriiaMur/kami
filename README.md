@@ -12,6 +12,10 @@ https://valeriiamur.github.io/kami/
   seal it, and keep it in the box.
 - **Desk:** any paper, any brush size, for as long as you like.
 
+Handmade sheets have feathered, untrimmed edges. Ink can be full black or
+thinned to a pale grey that darkens where strokes cross. Your seal is yours to
+design: one or two characters, square or round, white on red or red on white.
+
 ## Papers so far
 
 - **Hanshi** (半紙): the half-sheet used for calligraphy practice

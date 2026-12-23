@@ -1,7 +1,7 @@
 import { Brush } from "./brush";
 import { PAPERS, SHEET_H, SHEET_W, drawPaper, paperById, type PaperDef } from "./paper";
 import { today, type Day } from "./ritual";
-import { stampSeal } from "./seal";
+import { DEFAULT_SEAL, stampSeal, type SealDesign } from "./seal";
 import { Sound } from "./sound";
 import { addToBox, listBox, loadSheet, saveSheet, type SavedSheet } from "./store";
 
@@ -12,8 +12,9 @@ const LAST_PAPER = "kami:paper";
 const LAST_MODE = "kami:mode";
 const WELCOMED = "kami:welcomed";
 const RITUAL_KEY = "ritual-current";
-/** The seal's character. A personal seal can replace it later. */
-const SEAL_CHAR = "紙";
+const SEAL = "kami:seal";
+/** Ink thinned with water. */
+const PALE = 0.42;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -23,6 +24,7 @@ const mat = $("mat");
 const sheet = $("sheet");
 const paper = $<HTMLCanvasElement>("paper");
 const ink = $<HTMLCanvasElement>("ink");
+const wet = $<HTMLCanvasElement>("wet");
 const guide = $("guide");
 const copy = $("copy");
 const papersEl = $("papers");
@@ -99,6 +101,8 @@ const brush = new Brush(ink, {
   },
 });
 
+brush.useWetLayer(wet);
+
 /* ---------- layout: fit the sheet to the space between header and copy ---------- */
 
 function fit(): void {
@@ -170,7 +174,9 @@ async function paint(saved?: SavedSheet): Promise<void> {
   brush.paper = current.ink;
   sound.rough = current.ink.rough;
   drawPaper(paper, current, seed);
-  sheet.style.background = current.tex.base;
+  // A handmade sheet has an uneven edge, so nothing square sits behind it.
+  sheet.classList.toggle("is-deckled", current.tex.deckle > 0);
+  sheet.style.background = current.tex.deckle > 0 ? "transparent" : current.tex.base;
 }
 
 /** The finished sheet as one image: ink multiplied over the paper. */
@@ -182,6 +188,9 @@ function compose(): Promise<Blob | null> {
   ctx.drawImage(paper, 0, 0);
   ctx.globalCompositeOperation = "multiply";
   ctx.drawImage(ink, 0, 0);
+  // Keep ink off the bare underlay past an uneven edge.
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.drawImage(paper, 0, 0);
   return new Promise((res) => out.toBlob(res, "image/png"));
 }
 
@@ -230,6 +239,8 @@ async function enterDesk(def: PaperDef = paperById(localStorage.getItem(LAST_PAP
 
 async function enterRitual(): Promise<void> {
   mode = "ritual";
+  brush.setDensity(1);
+  $("paleBtn").setAttribute("aria-pressed", "false");
   showMode();
   copy.dataset.mode = "ritual";
   guide.hidden = true;
@@ -245,6 +256,7 @@ async function enterRitual(): Promise<void> {
     await paint(saved);
     wrote = Boolean(saved.wrote);
     setStep((saved.step as Step) ?? "write");
+    if (step === "seal") previewSeal();
   } else {
     brush.load = 0;
     await paint();
@@ -370,6 +382,48 @@ async function finishGrinding(): Promise<void> {
 sealBtn.addEventListener("click", () => {
   if (step !== "write" || !wrote) return;
   setStep("seal");
+  previewSeal();
+});
+
+/* your own seal: one or two characters, a shape, and which part is red */
+
+function loadSeal(): SealDesign {
+  try {
+    return { ...DEFAULT_SEAL, ...JSON.parse(localStorage.getItem(SEAL) ?? "{}") };
+  } catch {
+    return { ...DEFAULT_SEAL };
+  }
+}
+const seal: SealDesign = loadSeal();
+const sealChar = $<HTMLInputElement>("sealChar");
+const sealShape = $<HTMLButtonElement>("sealShape");
+const sealStyle = $<HTMLButtonElement>("sealStyle");
+const sealPreview = $<HTMLCanvasElement>("sealPreview");
+
+function previewSeal(): void {
+  localStorage.setItem(SEAL, JSON.stringify(seal));
+  sealChar.value = seal.char;
+  sealShape.textContent = seal.shape === "square" ? "Square" : "Round";
+  sealStyle.textContent = seal.style === "haku" ? "White on red" : "Red on white";
+  const ctx = sealPreview.getContext("2d")!;
+  void stampSeal(document.createElement("canvas").getContext("2d")!, 0, 0, 8, seal).then(() => {
+    ctx.clearRect(0, 0, sealPreview.width, sealPreview.height);
+    void stampSeal(ctx, sealPreview.width / 2, sealPreview.height / 2, 80, seal);
+  });
+}
+sealChar.addEventListener("input", () => {
+  seal.char = sealChar.value.trim() || DEFAULT_SEAL.char;
+  const typed = sealChar.value;
+  previewSeal();
+  sealChar.value = typed;
+});
+sealShape.addEventListener("click", () => {
+  seal.shape = seal.shape === "square" ? "round" : "square";
+  previewSeal();
+});
+sealStyle.addEventListener("click", () => {
+  seal.style = seal.style === "haku" ? "shu" : "haku";
+  previewSeal();
 });
 
 ink.addEventListener("pointerdown", async (e) => {
@@ -381,7 +435,7 @@ ink.addEventListener("pointerdown", async (e) => {
   step = "kept"; // one seal only
   sound.unlock();
   sound.thump();
-  await stampSeal(inkCtx(), x, y, 104, SEAL_CHAR);
+  await stampSeal(inkCtx(), x, y, 104, seal);
   setStep("kept");
   await keep(true);
   await saveNow();
@@ -584,6 +638,12 @@ soundBtn.addEventListener("click", () => {
   soundBtn.setAttribute("aria-pressed", String(on));
 });
 
+$("paleBtn").addEventListener("click", (e) => {
+  const pale = brush.density === 1;
+  brush.setDensity(pale ? PALE : 1);
+  (e.currentTarget as HTMLElement).setAttribute("aria-pressed", String(pale));
+});
+
 newBtn.addEventListener("click", () => {
   void changeSheet(async () => {
     await paint();
@@ -616,19 +676,15 @@ function demo(): void {
         brush.dip();
         wrote = true;
         setStep(jump as Step);
+        if (jump === "seal") previewSeal();
       }
       if (query.has("demo")) strokes();
-      if (jump === "kept") void stampSeal(inkCtx(), 880, 1330, 104, SEAL_CHAR);
+      if (jump === "kept") void stampSeal(inkCtx(), 880, 1330, 104, seal);
     });
     return;
   }
   if (!query.has("demo")) return;
-  const def = paperById(query.get("paper") ?? current.id);
-  current = def;
-  brush.paper = def.ink;
-  drawPaper(paper, def, seed);
-  describe(def);
-  strokes();
+  void enterDesk(paperById(query.get("paper") ?? current.id)).then(strokes);
 }
 
 function strokes(): void {
@@ -636,6 +692,7 @@ function strokes(): void {
   brush.enabled = true;
   brush.clear();
   brush.dip();
+  if (query.has("pale")) brush.setDensity(PALE);
   const line = (x0: number, y0: number, x1: number, y1: number, ms: number, t0: number) => {
     const pts = [];
     const n = 40;
